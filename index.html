@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría Electoral 2026 🚩</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 10px 15px 80px 15px; display: flex; flex-direction: column; align-items: center; }
+        .cabecera { width: 100%; max-width: 900px; text-align: center; }
+        h1 { color: #f8fafc; text-transform: uppercase; font-size: 2.2rem; margin: 10px 0 5px 0; letter-spacing: 1px; font-weight: 800; }
+        h1 span { color: #e11d48; }
+        .barra-urgencia { background-color: #be123c; color: white; padding: 6px 12px; font-weight: bold; border-radius: 6px; display: inline-block; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); }
+        .controles { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 900px; margin-bottom: 25px; }
+        .buscador { padding: 14px; border-radius: 8px; border: 1px solid #334155; background-color: #1e293b; color: #f8fafc; font-size: 1rem; width: 100%; box-sizing: border-box; outline: none; transition: 0.2s; }
+        .buscador:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
+        .botones-accion { display: flex; gap: 8px; flex-wrap: wrap; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .btn-peores { background-color: #be123c; color: white; }
+        .btn-mejores { background-color: #047857; color: white; }
+        .btn-toggle { background-color: #3b82f6; color: white; }
+        .btn-csv { background-color: #475569; color: white; flex-basis: 100%; margin-top: 5px; }
+        button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .contenedor-grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; width: 100%; max-width: 900px; }
+        .tarjeta { background-color: #1e293b; border-radius: 8px; overflow: hidden; position: relative; aspect-ratio: 1/1; border: 1px solid #334155; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        .tarjeta:hover { border-color: #64748b; transform: translateY(-3px); }
+        .alerta-critica { border: 2px solid #e11d48; box-shadow: 0 0 15px rgba(225, 29, 72, 0.4); animation: parpadeo-critico 1.5s infinite; }
+        @keyframes parpadeo-critico { 0% { border-color: #e11d48; } 50% { border-color: #4c0519; } 100% { border-color: #e11d48; } }
+        .foto-candidato { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+        .capa-red-flags { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; pointer-events: none; }
+        .flag-icon { font-size: 2.2rem; margin: -10px; filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.8)); }
+        .etiqueta-numero { position: absolute; bottom: 6px; right: 6px; color: white; font-weight: 800; font-size: 0.85rem; padding: 4px 8px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); }
+        .contenedor-tabla { display: none; width: 100%; max-width: 900px; overflow-x: auto; background-color: #1e293b; border-radius: 10px; border: 1px solid #334155; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+        table { width: 100%; border-collapse: collapse; text-align: left; min-width: 700px; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid #334155; cursor: pointer; }
+        th { background-color: #0f172a; color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; cursor: default; }
+        tr:hover { background-color: #334155; }
+        .badge-rojo { background-color: #be123c; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+        .badge-naranja { background-color: #d97706; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+        .badge-verde { background-color: #047857; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-contenido { background-color: #1e293b; width: 90%; max-width: 400px; max-height: 90vh; overflow-y: auto; border-radius: 12px; border: 2px solid #be123c; padding: 20px; box-shadow: 0 0 25px rgba(190, 18, 60, 0.4); position: relative; animation: deslizar 0.3s ease-out; }
+        @keyframes deslizar { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .cerrar-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #94a3b8; cursor: pointer; font-weight: bold; }
+        .cerrar-modal:hover { color: white; }
+        .modal-header { text-align: center; border-bottom: 1px solid #334155; padding-bottom: 15px; margin-bottom: 15px; }
+        .modal-foto { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #3b82f6; object-fit: cover; }
+        .modal-nombre { font-size: 1.5rem; color: #fff; margin: 10px 0 5px 0; }
+        .modal-partido { color: #94a3b8; font-size: 0.9rem; margin: 0; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        .etiqueta-critica-modal { display: none; background: #e11d48; color: white; font-weight: bold; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; margin-top: 8px; }
+        .stats-contenedor { display: flex; flex-direction: column; gap: 15px; }
+        .stat-fila { display: flex; flex-direction: column; gap: 5px; cursor: pointer; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; transition: 0.2s; }
+        .stat-fila:hover { border-color: #64748b; background: #1e293b; }
+        .stat-etiquetas { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; color: #e2e8f0; }
+        .barra-fondo { width: 100%; height: 12px; background-color: #000; border-radius: 6px; overflow: hidden; }
+        .barra-relleno { height: 100%; transition: width 0.5s ease-out; }
+        .bg-verde { background-color: #10b981; } .bg-naranja { background-color: #f59e0b; } .bg-rojo { background-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+        .evidencias-lista { display: none; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1; border-top: 1px dashed #334155; padding-top: 10px; }
+        .evidencia-item { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid #e11d48; }
+        .evidencia-link { color: #38bdf8; text-decoration: none; font-weight: bold; }
+        .evidencia-link:hover { text-decoration: underline; }
+        .total-alerta { text-align: center; font-size: 1.2rem; font-weight: 900; margin-top: 15px; border-top: 1px solid #334155; padding-top: 15px;}
+    </style>
+</head>
+<body>
+    <div class="cabecera">
+        <h1>Auditoría <span>2026</span></h1>
+        <div class="barra-urgencia">Faltan 42 días para las elecciones</div>
+    </div>
+    <div class="controles">
+        <input type="text" id="input-busqueda" class="buscador" placeholder="🔍 Filtrar por nombre, partido o nivel de riesgo..." onkeyup="filtrarBuscador()">
+        <div class="botones-accion">
+            <button class="btn-toggle" onclick="alternarVista()" id="btn-vista">📊 Cambiar a Vista Analítica</button>
+            <button class="btn-peores" onclick="ordenarPeores()">🚩 Peores primero</button>
+            <button class="btn-mejores" onclick="ordenarMejores()">✅ Menos peores</button>
+            <button class="btn-csv" onclick="exportarCSV()">📥 Exportar Matriz de Datos (CSV)</button>
+        </div>
+    </div>
+
+    <div class="contenedor-grilla" id="muro-candidatos"></div>
+    <div class="contenedor-tabla" id="tabla-candidatos">
+        <table>
+            <thead>
+                <tr>
+                    <th>Partido Político</th>
+                    <th>Candidato Presidencial</th>
+                    <th style="text-align: center;">Riesgo (Rw)</th>
+                    <th style="text-align: center;">🚩 Candidato (x3)</th>
+                    <th style="text-align: center;">🚩 Cúpula (x2)</th>
+                    <th style="text-align: center;">🚩 Congreso (x1)</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-tabla"></tbody>
+        </table>
+    </div>
+
+    <div id="modal-expediente" class="modal-overlay">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" onclick="cerrarModal()">&times;</span>
+            <div class="modal-header">
+                <img id="mod-foto" class="modal-foto" src="">
+                <h2 id="mod-nombre" class="modal-nombre">Nombre</h2>
+                <p id="mod-partido" class="modal-partido">Partido</p>
+                <div id="mod-critico" class="etiqueta-critica-modal">⚠️ ALERTA CRÍTICA ⚠️</div>
+            </div>
+            <div class="stats-contenedor">
+                <div class="stat-fila" onclick="toggleEvidencia('ev-cand')">
+                    <div class="stat-etiquetas"><span>👤 Candidato (Peso x3)</span><span id="txt-cand">0 🚩</span></div>
+                    <div class="barra-fondo"><div id="bar-cand" class="barra-relleno" style="width: 0%;"></div></div>
+                    <div id="ev-cand" class="evidencias-lista"></div>
+                </div>
+                <div class="stat-fila" onclick="toggleEvidencia('ev-cup')">
+                    <div class="stat-etiquetas"><span>🕴️ Cúpula/Dueño (Peso x2)</span><span id="txt-cup">0 🚩</span></div>
+                    <div class="barra-fondo"><div id="bar-cup" class="barra-relleno" style="width: 0%;"></div></div>
+                    <div id="ev-cup" class="evidencias-lista"></div>
+                </div>
+                <div class="stat-fila" onclick="toggleEvidencia('ev-cong')">
+                    <div class="stat-etiquetas"><span>🏛️ Listas al Congreso</span><span id="txt-cong">0 🚩</span></div>
+                    <div class="barra-fondo"><div id="bar-cong" class="barra-relleno" style="width: 0%;"></div></div>
+                    <div id="ev-cong" class="evidencias-lista"></div>
+                </div>
+            </div>
+            <div class="total-alerta" id="mod-total" style="color: #f43f5e;">RIESGO PONDERADO: 0 Pts</div>
+        </div>
+    </div>
+
+    <script src="datos.js"></script>
+
+    <script>
+        let candidatosActuales = [...baseDeDatos];
+        let vistaActual = "muro"; 
+
+        function calcularRiesgo(c) {
+            let C = c.evidencias_candidato.length;
+            let D = c.evidencias_cupula.length;
+            let L = c.evidencias_congreso.length;
+            let Rw = (3 * C) + (2 * D) + L;
+            let Ac = (C >= 2) || (D >= 4) || (Rw >= 15);
+            return { C, D, L, Rw, Ac };
+        }
+
+        function renderizarPantalla() { renderizarMuro(); renderizarTabla(); }
+
+        function renderizarMuro() {
+            const contenedor = document.getElementById("muro-candidatos");
+            contenedor.innerHTML = ""; 
+            candidatosActuales.forEach(cand => {
+                let riesgo = calcularRiesgo(cand);
+                let faltasReales = riesgo.C + riesgo.D + riesgo.L;
+                let banderasHTML = "";
+                for(let i=0; i < faltasReales; i++) { banderasHTML += '<span class="flag-icon">🚩</span>'; }
+                let colorEtiqueta = "#047857"; 
+                if(riesgo.Rw > 0 && riesgo.Rw < 6) colorEtiqueta = "#d97706"; 
+                if(riesgo.Rw >= 6) colorEtiqueta = "#be123c"; 
+                let claseCritica = riesgo.Ac ? "alerta-critica" : "";
+                let tarjeta = `
+                    <div class="tarjeta ${claseCritica}" onclick="abrirExpediente(${cand.id})">
+                        <img src="https://ui-avatars.com/api/?name=${cand.img}&size=200&background=random&color=fff" class="foto-candidato">
+                        <div class="capa-red-flags">${banderasHTML}</div>
+                        <div class="etiqueta-numero" style="background-color: ${colorEtiqueta}">${riesgo.Rw} Pts</div>
+                    </div>
+                `;
+                contenedor.innerHTML += tarjeta;
+            });
+        }
+
+        function renderizarTabla() {
+            const cuerpo = document.getElementById("cuerpo-tabla");
+            cuerpo.innerHTML = "";
+            candidatosActuales.forEach(cand => {
+                let riesgo = calcularRiesgo(cand);
+                let badgeClass = "badge-verde";
+                if(riesgo.Rw > 0 && riesgo.Rw < 6) badgeClass = "badge-naranja";
+                if(riesgo.Rw >= 6) badgeClass = "badge-rojo";
+                let fila = `
+                    <tr onclick="abrirExpediente(${cand.id})">
+                        <td style="font-weight: 700; color: #e2e8f0;">${cand.partido}</td>
+                        <td style="color: #94a3b8;">${cand.nombre}</td>
+                        <td align="center"><span class="${badgeClass}">${riesgo.Rw} Pts</span></td>
+                        <td align="center">${riesgo.C}</td>
+                        <td align="center">${riesgo.D}</td>
+                        <td align="center">${riesgo.L}</td>
+                    </tr>
+                `;
+                cuerpo.innerHTML += fila;
+            });
+        }
+
+        function abrirExpediente(id) {
+            let cand = baseDeDatos.find(c => c.id === id);
+            let riesgo = calcularRiesgo(cand);
+            document.getElementById("mod-foto").src = `https://ui-avatars.com/api/?name=${cand.img}&size=200&background=random&color=fff`;
+            document.getElementById("mod-nombre").innerText = cand.nombre;
+            document.getElementById("mod-partido").innerText = cand.partido;
+            document.getElementById("mod-total").innerText = `RIESGO PONDERADO: ${riesgo.Rw} Pts`;
+            let modCritico = document.getElementById("mod-critico");
+            modCritico.style.display = riesgo.Ac ? "inline-block" : "none";
+            actualizarSeccion("cand", cand.evidencias_candidato, 3);
+            actualizarSeccion("cup", cand.evidencias_cupula, 5);
+            actualizarSeccion("cong", cand.evidencias_congreso, 10);
+            document.getElementById('ev-cand').style.display = "none";
+            document.getElementById('ev-cup').style.display = "none";
+            document.getElementById('ev-cong').style.display = "none";
+            document.getElementById("modal-expediente").style.display = "flex";
+        }
+
+        function actualizarSeccion(tipo, evidencias, maxVisual) {
+            let valor = evidencias.length;
+            let barra = document.getElementById(`bar-${tipo}`);
+            document.getElementById(`txt-${tipo}`).innerText = `${valor} 🚩`;
+            let porcentaje = Math.min((valor / maxVisual) * 100, 100);
+            barra.style.width = `${porcentaje}%`;
+            barra.className = "barra-relleno"; 
+            if (valor === 0) barra.classList.add("bg-verde");
+            else if (valor === 1) barra.classList.add("bg-naranja");
+            else barra.classList.add("bg-rojo");
+            let listaHtml = "";
+            if(valor === 0) {
+                listaHtml = "<div class='evidencia-item'>✅ Sin registros negativos detectados.</div>";
+            } else {
+                evidencias.forEach(ev => {
+                    listaHtml += `<div class='evidencia-item'>${ev.texto} <a href="${ev.link}" target="_blank" class="evidencia-link">[Fuente]</a></div>`;
+                });
+            }
+            document.getElementById(`ev-${tipo}`).innerHTML = listaHtml;
+        }
+
+        function toggleEvidencia(id) {
+            let el = document.getElementById(id);
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        function cerrarModal() { document.getElementById("modal-expediente").style.display = "none"; }
+        window.onclick = function(event) { if (event.target == document.getElementById("modal-expediente")) cerrarModal(); }
+
+        function alternarVista() {
+            const muro = document.getElementById("muro-candidatos");
+            const tabla = document.getElementById("tabla-candidatos");
+            const btn = document.getElementById("btn-vista");
+            if (vistaActual === "muro") {
+                muro.style.display = "none";
+                tabla.style.display = "block";
+                btn.innerText = "🧱 Cambiar a Vista de Muro";
+                vistaActual = "tabla";
+            } else {
+                tabla.style.display = "none";
+                muro.style.display = "grid";
+                btn.innerText = "📊 Cambiar a Vista Analítica";
+                vistaActual = "muro";
+            }
+        }
+
+        function exportarCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,Partido,Candidato_Presidencial,Riesgo_Ponderado_Rw,Alertas_Candidato,Alertas_Cupula,Alertas_Congreso,Alerta_Critica\n";
+            candidatosActuales.forEach(c => {
+                let riesgo = calcularRiesgo(c);
+                let fila = `"${c.partido}","${c.nombre}",${riesgo.Rw},${riesgo.C},${riesgo.D},${riesgo.L},${riesgo.Ac ? 'SI' : 'NO'}`;
+                csvContent += fila + "\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "auditoria_electoral_2026.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function ordenarPeores() {
+            candidatosActuales.sort((a, b) => calcularRiesgo(b).Rw - calcularRiesgo(a).Rw);
+            renderizarPantalla();
+        }
+
+        function ordenarMejores() {
+            candidatosActuales.sort((a, b) => calcularRiesgo(a).Rw - calcularRiesgo(b).Rw);
+            renderizarPantalla();
+        }
+
+        function filtrarBuscador() {
+            let texto = document.getElementById("input-busqueda").value.toLowerCase();
+            candidatosActuales = baseDeDatos.filter(c => 
+                c.nombre.toLowerCase().includes(texto) || 
+                c.partido.toLowerCase().includes(texto)
+            );
+            renderizarPantalla();
+        }
+
+        ordenarPeores(); 
+    </script>
+</body>
+</html>
